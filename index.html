@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Meu Chat IA</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .chat {
+            width: 400px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        #historico {
+            height: 300px;
+            overflow-y: auto;
+            background: #eee;
+            margin-bottom: 10px;
+            padding: 10px;
+        }
+
+        .user {
+    text-align: right;
+    background: #007bff;
+    color: white;
+    padding: 8px;
+    border-radius: 10px;
+    margin: 5px;
+}
+
+.bot {
+    text-align: left;
+    background: #ddd;
+    padding: 8px;
+    border-radius: 10px;
+    margin: 5px;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="chat">
+    <h2>🤖 Chat IA</h2>
+
+    <div id="historico"></div>
+
+    <input type="text" id="pergunta" placeholder="Digite..." />
+    <button onclick="enviar()">Enviar</button>
+</div>
+
+<script>
+
+const URL = "http://localhost:3000/api/chat"; // SUA API
+
+async function enviar() {
+    const input = document.getElementById("pergunta");
+    const historico = document.getElementById("historico");
+
+    const texto = input.value;
+
+    if (!texto) return;
+
+    // mostra pergunta
+    historico.innerHTML += `<p class="user">${texto}</p>`;
+
+    input.value = "";
+
+    // loading
+    historico.innerHTML += `<p id="loading">Pensando...</p>`;
+
+    try {
+        const resposta = await fetch(URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                pergunta: texto
+            })
+        });
+
+        const dados = await resposta.json();
+
+        document.getElementById("loading").remove();
+
+        historico.innerHTML += `<p class="bot">${dados.resposta}</p>`;
+
+    } catch (erro) {
+        document.getElementById("loading").innerText = "Erro ❌";
+    }
+}
+
+</script>
+
+</body>
+</html>
